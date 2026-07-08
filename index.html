@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chakra Sphere — Hand-Tracked Energy</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <div id="stage">
+        <!-- Camera (hidden, used only for tracking) -->
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="fx"></canvas>
+
+        <!-- HUD -->
+        <div id="hud">
+            <div class="brand">CHAKRA <span>SPHERE</span></div>
+            <div id="meter-wrap">
+                <div id="meter-label">Charge</div>
+                <div id="meter"><div id="meter-fill"></div></div>
+            </div>
+        </div>
+
+        <!-- Status -->
+        <div id="status">
+            <div id="status-pill">Show one hand to form the sphere &middot; bring both palms together to <b>charge</b></div>
+        </div>
+
+        <!-- Overlay -->
+        <div id="overlay-msg">
+            <h1>Chakra Sphere</h1>
+            <p>
+                Hand-tracked energy sphere with skeleton visualization.<br />
+                Cup one palm to summon it, bring both hands together to charge.
+            </p>
+            <button id="start-btn">Enable Camera</button>
+            <p id="overlay-err"></p>
+        </div>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs"
+            }
+        }
+    </script>
+    <script type="module" src="script.js"></script>
+
+</body>
+</html>
