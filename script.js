@@ -2,6 +2,7 @@ import { HandLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
 
 // ---- COLOR PALETTE (choose your sphere color) ----
 // Uncomment one of the presets or define your own hue (0-360), saturation (0-100), lightness (0-100)
+// This also drives the UI accent color (gauge, brackets, buttons) via CSS variables — see syncThemeVars() below.
 const COLOR_PALETTE = {
     // CYAN (original)
     h: 195, s: 100, l: 70,
@@ -13,11 +14,22 @@ const COLOR_PALETTE = {
 };
 const { h: HUE, s: SAT, l: LIGHT } = COLOR_PALETTE;
 
+// Sync the CSS custom properties so the whole UI (gauge, brackets, glows,
+// button) re-themes automatically whenever COLOR_PALETTE changes.
+function syncThemeVars() {
+    const root = document.documentElement.style;
+    root.setProperty('--hue', HUE);
+    root.setProperty('--sat', SAT + '%');
+    root.setProperty('--light', LIGHT + '%');
+}
+syncThemeVars();
+
 // ---- DOM REFS ----
 const video = document.getElementById('video');
 const canvas = document.getElementById('fx');
 const ctx = canvas.getContext('2d');
-const meterFill = document.getElementById('meter-fill');
+const gaugeEl = document.getElementById('gauge');
+const gaugeValue = document.getElementById('gauge-value');
 const statusPill = document.getElementById('status-pill');
 const overlay = document.getElementById('overlay-msg');
 const startBtn = document.getElementById('start-btn');
@@ -310,7 +322,10 @@ function step() {
     sphere.rotation += 0.015 + sphere.charge * 0.045;
     sphere.pulse += 0.03;
 
-    meterFill.style.width = Math.round(sphere.charge * 100) + "%";
+    const chargePct = Math.round(sphere.charge * 100);
+    gaugeEl.style.setProperty('--charge', chargePct);
+    gaugeValue.textContent = chargePct + '%';
+    gaugeEl.setAttribute('aria-label', `Charge level, ${chargePct} percent`);
 }
 
 // ---- DRAW SPHERE ----
@@ -511,4 +526,4 @@ window.addEventListener('beforeunload', () => {
     }
 });
 
-console.log('🧿 Chakra Sphere ready — change the COLOR_PALETTE at the top to customize the sphere color!');
+console.log('🧿 Chakra Sphere ready — change the COLOR_PALETTE at the top to customize the sphere color (and the whole UI theme with it)!');

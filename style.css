@@ -6,15 +6,26 @@
 }
 
 :root {
+    /* Synced live from COLOR_PALETTE in script.js — change the sphere color,
+       the whole UI re-themes with it. */
+    --hue: 195;
+    --sat: 100%;
+    --light: 70%;
+
     --bg: #05070c;
     --panel: #0b0f18;
+    --panel-2: #0d1220;
     --line: #1c2433;
-    --core: #eaf6ff;
-    --mid: #4fd6ff;
-    --deep: #0a63ff;
-    --violet: #7b5bff;
     --text: #cfe3f2;
     --text-dim: #6d7f96;
+
+    --accent: hsl(var(--hue) var(--sat) var(--light));
+    --accent-soft: hsl(var(--hue) var(--sat) var(--light) / 0.35);
+    --accent-dim: hsl(var(--hue) var(--sat) calc(var(--light) - 30%));
+
+    --font-display: 'Michroma', system-ui, sans-serif;
+    --font-body: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 html,
@@ -22,8 +33,12 @@ body {
     height: 100%;
     background: var(--bg);
     color: var(--text);
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-body);
     overflow: hidden;
+}
+
+button {
+    font-family: inherit;
 }
 
 /* ---- STAGE ---- */
@@ -55,6 +70,23 @@ body {
     display: block;
 }
 
+/* ---- VIEWFINDER BRACKETS ---- */
+/* Frames the stage like an optical instrument — the whole app is built on
+   a camera feed, so the chrome should say so. */
+.bracket {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border: 2px solid var(--accent-soft);
+    z-index: 3;
+    pointer-events: none;
+    transition: border-color 0.4s ease;
+}
+.bracket-tl { top: 18px; left: 18px; border-right: none; border-bottom: none; }
+.bracket-tr { top: 18px; right: 18px; border-left: none; border-bottom: none; }
+.bracket-bl { bottom: 18px; left: 18px; border-right: none; border-top: none; }
+.bracket-br { bottom: 18px; right: 18px; border-left: none; border-top: none; }
+
 /* ---- HUD ---- */
 #hud {
     position: absolute;
@@ -64,50 +96,78 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    padding: 22px 26px;
+    padding: 34px 44px;
     pointer-events: none;
     z-index: 2;
 }
 
 .brand {
-    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-size: 12px;
     letter-spacing: 3px;
     text-transform: uppercase;
     color: var(--text-dim);
-    font-weight: 600;
-    text-shadow: 0 0 20px rgba(79, 214, 255, 0.15);
+    text-shadow: 0 0 20px hsl(var(--hue) var(--sat) var(--light) / 0.15);
 }
-.brand span {
-    color: var(--mid);
+.brand-accent {
+    color: var(--accent);
+}
+.brand-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px 2px var(--accent-soft);
+    animation: pulse-dot 2.4s ease-in-out infinite;
 }
 
-#meter-wrap {
+/* ---- RADIAL CHARGE GAUGE (signature element) ---- */
+#gauge-wrap {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 6px;
+    gap: 8px;
 }
-#meter-label {
-    font-size: 11px;
+#gauge-label {
+    font-size: 10px;
     letter-spacing: 2px;
     text-transform: uppercase;
     color: var(--text-dim);
 }
-#meter {
-    width: 180px;
-    height: 6px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 3px;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    box-shadow: 0 0 12px rgba(79, 214, 255, 0.08);
+#gauge {
+    --charge: 0;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: conic-gradient(
+        var(--accent) calc(var(--charge) * 1%),
+        rgba(255, 255, 255, 0.07) 0
+    );
+    box-shadow: 0 0 18px hsl(var(--hue) var(--sat) var(--light) / calc(var(--charge) * 0.006));
+    transition: box-shadow 0.15s ease-out;
+    position: relative;
 }
-#meter-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--deep), var(--mid), var(--core));
-    transition: width 0.12s ease-out;
-    box-shadow: 0 0 16px rgba(79, 214, 255, 0.3);
+#gauge::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: var(--panel);
+    border: 1px solid var(--line);
+}
+#gauge-value {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
 }
 
 /* ---- STATUS ---- */
@@ -118,7 +178,7 @@ body {
     right: 0;
     display: flex;
     justify-content: center;
-    padding: 28px;
+    padding: 36px;
     pointer-events: none;
     z-index: 2;
 }
@@ -126,10 +186,10 @@ body {
     background: rgba(10, 14, 22, 0.72);
     border: 1px solid var(--line);
     backdrop-filter: blur(6px);
-    padding: 10px 22px;
+    padding: 11px 24px;
     border-radius: 999px;
     font-size: 13px;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.3px;
     color: var(--text);
     transition: opacity 0.3s ease;
     text-align: center;
@@ -137,8 +197,8 @@ body {
     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
 }
 #status-pill b {
-    color: var(--mid);
-    font-weight: 700;
+    color: var(--accent);
+    font-weight: 600;
 }
 
 /* ---- OVERLAY ---- */
@@ -152,47 +212,66 @@ body {
     gap: 14px;
     text-align: center;
     padding: 40px;
-    background: radial-gradient(ellipse at 50% 60%, #0a1a3a, #020510);
+    background:
+        radial-gradient(ellipse at 50% 60%, #0a1a3a, #020510),
+        radial-gradient(circle at 50% 100%, rgba(0,0,0,0.6), transparent 60%);
     z-index: 5;
 }
-#overlay-msg h1 {
-    font-size: 28px;
-    margin: 0;
-    letter-spacing: 2px;
-    background: linear-gradient(90deg, var(--mid), var(--core), var(--mid));
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: shimmer 3s ease-in-out infinite;
+
+.overlay-glyph {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff 0%, var(--accent) 35%, var(--accent-dim) 75%, transparent 100%);
+    box-shadow: 0 0 40px 6px hsl(var(--hue) var(--sat) var(--light) / 0.45);
+    margin-bottom: 6px;
 }
-@keyframes shimmer {
-    0% { background-position: 0% center; }
-    100% { background-position: 200% center; }
+
+#overlay-msg h1 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 400;
+    margin: 0;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--core, #eaf6ff);
 }
 #overlay-msg p {
     margin: 0;
     color: var(--text-dim);
-    max-width: 480px;
-    line-height: 1.6;
+    max-width: 460px;
+    line-height: 1.65;
     font-size: 14px;
 }
+.overlay-note {
+    font-size: 11px !important;
+    letter-spacing: 0.3px;
+    color: hsl(var(--hue) 30% 55% / 0.7) !important;
+    margin-top: 4px !important;
+}
+
 #start-btn {
-    margin-top: 10px;
-    background: linear-gradient(180deg, var(--deep), #0847c2);
-    color: white;
+    margin-top: 12px;
+    background: linear-gradient(180deg, hsl(var(--hue) var(--sat) calc(var(--light) - 15%)), hsl(var(--hue) var(--sat) calc(var(--light) - 35%)));
+    color: #061018;
+    font-weight: 600;
     border: none;
-    padding: 13px 30px;
-    font-size: 14px;
-    letter-spacing: 1px;
+    padding: 13px 34px;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
     border-radius: 8px;
     cursor: pointer;
-    box-shadow: 0 0 24px rgba(79, 214, 255, 0.35);
+    box-shadow: 0 0 24px hsl(var(--hue) var(--sat) var(--light) / 0.35);
     transition: filter 0.2s, transform 0.15s;
 }
 #start-btn:hover {
     filter: brightness(1.1);
     transform: scale(1.02);
+}
+#start-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
 }
 #start-btn:disabled {
     opacity: 0.5;
@@ -211,33 +290,54 @@ body {
     display: none !important;
 }
 
-/* ---- REDUCED MOTION ---- */
+/* ---- MOTION ---- */
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    #meter-fill {
-        transition: none;
-    }
-    #overlay-msg h1 {
-        animation: none;
-    }
+    .brand-dot { animation: none; }
+    #gauge { transition: none; }
+    #start-btn { transition: none; }
 }
 
 /* ---- RESPONSIVE ---- */
 @media (max-width: 600px) {
-    #meter {
-        width: 100px;
+    #hud {
+        padding: 18px 18px;
     }
     .brand {
         font-size: 10px;
         letter-spacing: 2px;
     }
-    #status-pill {
-        font-size: 11px;
-        padding: 8px 16px;
+    #gauge {
+        width: 48px;
+        height: 48px;
     }
-    #hud {
-        padding: 14px 16px;
+    #gauge-value {
+        font-size: 11px;
     }
     #status {
-        padding: 16px;
+        padding: 18px;
+    }
+    #status-pill {
+        font-size: 11px;
+        padding: 9px 18px;
+    }
+    .bracket {
+        width: 22px;
+        height: 22px;
+    }
+    .bracket-tl, .bracket-tr { top: 10px; }
+    .bracket-bl, .bracket-br { bottom: 10px; }
+    .bracket-tl, .bracket-bl { left: 10px; }
+    .bracket-tr, .bracket-br { right: 10px; }
+    #overlay-msg h1 {
+        font-size: 18px;
+        letter-spacing: 2px;
+    }
+    #overlay-msg p {
+        font-size: 13px;
     }
 }

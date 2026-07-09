@@ -3,7 +3,14 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Chakra Sphere — a hand-tracked energy orb you summon and charge with your webcam." />
     <title>Chakra Sphere — Hand-Tracked Energy</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='40%25' cy='35%25'%3E%3Cstop offset='0%25' stop-color='%23eaf6ff'/%3E%3Cstop offset='45%25' stop-color='%234fd6ff'/%3E%3Cstop offset='100%25' stop-color='%230a63ff'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
     <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -13,29 +20,43 @@
         <video id="video" autoplay playsinline muted></video>
         <canvas id="fx"></canvas>
 
+        <!-- Viewfinder framing -->
+        <div class="bracket bracket-tl" aria-hidden="true"></div>
+        <div class="bracket bracket-tr" aria-hidden="true"></div>
+        <div class="bracket bracket-bl" aria-hidden="true"></div>
+        <div class="bracket bracket-br" aria-hidden="true"></div>
+
         <!-- HUD -->
         <div id="hud">
-            <div class="brand">CHAKRA <span>SPHERE</span></div>
-            <div id="meter-wrap">
-                <div id="meter-label">Charge</div>
-                <div id="meter"><div id="meter-fill"></div></div>
+            <div class="brand">
+                <span class="brand-dot" aria-hidden="true"></span>
+                CHAKRA <span class="brand-accent">SPHERE</span>
+            </div>
+
+            <div id="gauge-wrap">
+                <div id="gauge-label">Charge</div>
+                <div id="gauge" role="img" aria-label="Charge level, 0 percent">
+                    <span id="gauge-value">0%</span>
+                </div>
             </div>
         </div>
 
         <!-- Status -->
         <div id="status">
-            <div id="status-pill">Show one hand to form the sphere &middot; bring both palms together to <b>charge</b></div>
+            <div id="status-pill" aria-live="polite">Show one hand to form the sphere &middot; bring both palms together to <b>charge</b></div>
         </div>
 
         <!-- Overlay -->
         <div id="overlay-msg">
+            <div class="overlay-glyph" aria-hidden="true"></div>
             <h1>Chakra Sphere</h1>
             <p>
-                Hand-tracked energy sphere with skeleton visualization.<br />
+                A hand-tracked energy orb, rendered live from your webcam.<br />
                 Cup one palm to summon it, bring both hands together to charge.
             </p>
-            <button id="start-btn">Enable Camera</button>
-            <p id="overlay-err"></p>
+            <button id="start-btn" type="button">Enable Camera</button>
+            <p id="overlay-err" role="alert"></p>
+            <p class="overlay-note">Your video never leaves your device — tracking runs entirely in the browser.</p>
         </div>
     </div>
 
